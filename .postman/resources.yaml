@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 931310a2-3c01-4ff5-801d-bc4a2a72949b
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/Invoice Spark POC: 0627808a-95c5-407d-91fb-b5509c99ff8c
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

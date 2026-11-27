@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asset Pipeline Monitor</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; background: #f4f5f7; color: #1f2937; }
+  header { background: #1f2937; color: #fff; padding: 16px 24px; }
+  header h2 { margin: 0 0 4px; }
+  header small { color: #9ca3af; }
+  main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+  .card { background: #fff; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .muted { color: #6b7280; font-size: 13px; }
+  .steps { display: flex; gap: 6px; margin: 14px 0; }
+  .step { flex: 1; text-align: center; padding: 8px 4px; border-radius: 6px; font-size: 12px; background: #e5e7eb; color: #6b7280; }
+  .step.DONE { background: #d1fae5; color: #065f46; }
+  .step.STARTED { background: #dbeafe; color: #1e40af; animation: pulse 1.2s infinite; }
+  .step.FAILED { background: #fee2e2; color: #991b1b; }
+  @keyframes pulse { 50% { opacity: .55; } }
+  .badge { font-size: 12px; padding: 3px 10px; border-radius: 12px; background: #dbeafe; color: #1e40af; }
+  .badge.COMPLETED { background: #d1fae5; color: #065f46; }
+  .badge.FAILED { background: #fee2e2; color: #991b1b; }
+  .btn, button { display: inline-block; background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 7px 12px; font-size: 13px; text-decoration: none; cursor: pointer; }
+  .btn.light { background: #eef2ff; color: #3730a3; }
+  .links { display: flex; gap: 6px; flex-wrap: wrap; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 13px; color: #4b5563; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  td { border-top: 1px solid #f0f0f0; padding: 5px 6px; vertical-align: top; }
+  .s-DONE { color: #047857; } .s-STARTED { color: #1d4ed8; } .s-FAILED { color: #b91c1c; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h2>Asset Pipeline Monitor</h2>
+  <small>Java service (upload, report) &harr; Scala Spark service (validate, transform, reconcile) &middot; files stored in HDFS</small>
+</header>
+<main>
+  <div class="card">
+    <div class="row">
+      <div><b>Upload asset CSV</b> <span class="muted">(or use Postman: POST /api/files/upload)</span></div>
+      <div><input type="file" id="file" accept=".csv"> <button onclick="upload()">Upload</button></div>
+    </div>
+    <div id="msg" class="muted"></div>
+  </div>
+  <div id="jobs"></div>
+</main>
+
+<script>
+const STAGES = [
+  ["UPLOADED", "Uploaded (Java)"],
+  ["VALIDATION", "1. Validate (Spark)"],
+  ["TRANSFORMATION", "2. Transform (Spark)"],
+  ["RECONCILIATION", "3. Reconcile (Spark)"],
+  ["REPORT", "4. Excel report (Java)"],
+  ["COMPLETED", "Done"]
+];
+// [output name, label, stage that must be DONE]
+const OUTPUTS = [
+  ["input", "Input file", "UPLOADED"],
+  ["rejected", "Rejected rows", "VALIDATION"],
+  ["transformed", "Transformed assets", "TRANSFORMATION"],
+  ["reconciliation", "Reconciliation checks", "RECONCILIATION"],
+  ["counterparty-summary", "Counterparty summary", "RECONCILIATION"]
+];
+const openJobs = new Set();
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function toggle(id, open) { open ? openJobs.add(id) : openJobs.delete(id); }
+
+async function upload() {
+  const f = document.getElementById("file").files[0];
+  const msg = document.getElementById("msg");
+  if (!f) { msg.textContent = "Choose a CSV file first."; return; }
+  const fd = new FormData();
+  fd.append("file", f);
+  msg.textContent = "Uploading...";
+  const res = await fetch("/api/files/upload", { method: "POST", body: fd });
+  const body = await res.json();
+  msg.textContent = res.ok ? "Started job " + body.jobId : "Error: " + body.error;
+  refresh();
+}
+
+function render(jobs) {
+  const el = document.getElementById("jobs");
+  if (!jobs.length) {
+    el.innerHTML = '<div class="card muted">No jobs yet. Upload a CSV above or from Postman.</div>';
+    return;
+  }
+  el.innerHTML = jobs.map(job => {
+    const state = {};
+    job.events.forEach(e => state[e.stage] = e.state);   // last state of each stage
+
+    const steps = STAGES.map(([k, label]) => `<div class="step ${state[k] || ""}">${label}</div>`).join("");
+    const report = job.status === "COMPLETED"
+      ? `<a class="btn" href="/api/reports/${job.jobId}">&#11015; Excel report</a>` : "";
+    const outs = OUTPUTS.filter(([, , need]) => state[need] === "DONE")
+      .map(([k, label]) => `<a class="btn light" href="/api/jobs/${job.jobId}/outputs/${k}">${label}</a>`).join("");
+    const log = job.events.map(e => `<tr>
+        <td>${new Date(e.time).toLocaleTimeString()}</td><td>${e.stage}</td>
+        <td class="s-${e.state}">${e.state}</td><td>${esc(e.message)}</td></tr>`).join("");
+
+    return `<div class="card">
+      <div class="row">
+        <div><b>${job.jobId}</b> <span class="muted">${esc(job.fileName)}</span></div>
+        <span class="badge ${job.status}">${job.status.replace("_", " ")}</span>
+      </div>
+      <div class="steps">${steps}</div>
+      <div class="links">${report}${outs}</div>
+      <details ${openJobs.has(job.jobId) ? "open" : ""} ontoggle="toggle('${job.jobId}', this.open)">
+        <summary>Event log (${job.events.length})</summary>
+        <table>${log}</table>
+      </details>
+    </div>`;
+  }).join("");
+}
+
+async function refresh() {
+  try {
+    const res = await fetch("/api/jobs");
+    render(await res.json());
+  } catch (e) { /* server restarting */ }
+}
+setInterval(refresh, 2000);
+refresh();
+</script>
+</body>
+</html>

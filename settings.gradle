@@ -1,0 +1,3 @@
+rootProject.name = 'invoice-spark-poc'
+
+include 'java-service', 'scala-service'

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/jobs/{{jobId}}/outputs/unmatched-products"
+method: GET
+order: 5000

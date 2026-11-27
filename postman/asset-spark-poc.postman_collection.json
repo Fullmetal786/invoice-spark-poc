@@ -1,0 +1,44 @@
+{
+  "info": {
+    "name": "Asset Spark POC",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "sparkUrl", "value": "http://localhost:9090" },
+    { "key": "jobId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Upload asset CSV (re-select the file in Body after import)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const r = pm.response.json();",
+              "if (r.jobId) { pm.collectionVariables.set('jobId', r.jobId); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/files/upload",
+        "body": {
+          "mode": "formdata",
+          "formdata": [ { "key": "file", "type": "file" } ]
+        }
+      }
+    },
+    { "name": "2. Job status", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs/{{jobId}}" } },
+    { "name": "3. Download Excel report (Send and Download)", "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/{{jobId}}" } },
+    { "name": "4. Download rejected rows CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs/{{jobId}}/outputs/rejected" } },
+    { "name": "5. Download transformed assets CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs/{{jobId}}/outputs/transformed" } },
+    { "name": "6. Download reconciliation checks CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs/{{jobId}}/outputs/reconciliation" } },
+    { "name": "7. Download counterparty summary CSV", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs/{{jobId}}/outputs/counterparty-summary" } },
+    { "name": "8. List all jobs", "request": { "method": "GET", "url": "{{baseUrl}}/api/jobs" } },
+    { "name": "9. Scala service health", "request": { "method": "GET", "url": "{{sparkUrl}}/spark/health" } }
+  ]
+}

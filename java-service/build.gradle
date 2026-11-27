@@ -1,0 +1,32 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.3.5'
+    id 'io.spring.dependency-management' version '1.1.6'
+}
+
+group = 'com.poc'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // REST API + static UI page
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // HDFS client (shaded jars = no dependency conflicts with Spring)
+    implementation 'org.apache.hadoop:hadoop-client-api:3.3.6'
+    runtimeOnly 'org.apache.hadoop:hadoop-client-runtime:3.3.6'
+
+    // Excel report
+    implementation 'org.apache.poi:poi-ooxml:5.3.0'
+
+    // Read the CSV files produced by Spark
+    implementation 'org.apache.commons:commons-csv:1.12.0'
+}

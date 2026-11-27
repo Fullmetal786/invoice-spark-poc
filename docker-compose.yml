@@ -1,0 +1,31 @@
+# Single-node HDFS for local development.
+#   NameNode web UI : http://localhost:9870
+#   HDFS address    : hdfs://localhost:8020
+#
+# IMPORTANT: add this line to your hosts file (/etc/hosts or C:\Windows\System32\drivers\etc\hosts)
+#   127.0.0.1 datanode
+# so that Java/Spark running on your machine can reach the DataNode container by its name.
+services:
+  namenode:
+    image: apache/hadoop:3
+    hostname: namenode
+    command: ["hdfs", "namenode"]
+    ports:
+      - "9870:9870"   # NameNode web UI (browse files here)
+      - "8020:8020"   # HDFS RPC
+    env_file:
+      - ./hadoop.env
+    environment:
+      ENSURE_NAMENODE_DIR: "/tmp/hadoop-hadoop/dfs/name"
+
+  datanode:
+    image: apache/hadoop:3
+    hostname: datanode
+    command: ["hdfs", "datanode"]
+    ports:
+      - "9864:9864"   # DataNode web UI
+      - "9866:9866"   # DataNode data transfer (file read/write)
+    env_file:
+      - ./hadoop.env
+    depends_on:
+      - namenode

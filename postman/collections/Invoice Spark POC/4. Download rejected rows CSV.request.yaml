@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/jobs/{{jobId}}/outputs/rejected"
+method: GET
+order: 4000

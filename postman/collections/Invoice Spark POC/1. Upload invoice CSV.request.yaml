@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/files/upload"
+method: POST
+body:
+  type: formdata
+  content:
+    - type: file
+      key: file
+      src:
+        - ""
+scripts:
+  - type: afterResponse
+    code: |-
+      const r = pm.response.json();
+      if (r.jobId) { pm.collectionVariables.set('jobId', r.jobId); }
+    language: text/javascript
+order: 1000

@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{sparkUrl}}/spark/health"
+method: GET
+order: 9000

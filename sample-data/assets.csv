@@ -1,0 +1,25 @@
+Currency,Amount,Asset Date,Due Date,Asset ID,Asset Type,Classification,Ineligible flag,Counterparty Code
+INR,25000,10-02-26,11-11-26,AST-10002,akerbpasst,Standard,No,C-101
+USD,90210,10-03-26,10-03-26,AST-10003,akerbpasst,Restricted,No,C-102
+USD,56980,10-04-26,12-04-26,AST-10004,akerbpasst,Eligible,No,C-103
+INR,160000,10-05-26,10-10-26,AST-10005,akerbpasst,High Risk,Yes,C-104
+EUR,45500,15-06-26,15-12-26,AST-10006,akerbpasst,Standard,No,C-101
+GBP,12750,20-06-26,20-06-27,AST-10007,akerbpasst,Eligible,No,C-105
+INR,875000,01-07-26,31-12-26,AST-10008,akerbpasst,Standard,No,C-102
+USD,33400,05-07-26,05-01-27,AST-10009,akerbpasst,Eligible,Yes,C-103
+INR,240000,12-08-26,12-02-27,AST-10010,akerbpasst,Restricted,No,C-104
+EUR,18900,18-08-26,18-11-26,AST-10011,akerbpasst,Standard,No,C-105
+USD,72000,01-09-26,01-03-27,AST-10012,akerbpasst,Eligible,No,C-101
+INR,515000,10-09-26,10-12-26,AST-10013,akerbpasst,High Risk,No,C-103
+GBP,9800,25-09-26,25-03-27,AST-10014,akerbpasst,Standard,No,C-102
+INR,64000,01-10-26,01-04-27,AST-10015,akerbpasst,Eligible,No,C-104
+INR,30000,05-10-26,05-04-27,,akerbpasst,Standard,No,C-101
+JPY,150000,07-10-26,07-04-27,AST-10016,akerbpasst,Standard,No,C-102
+USD,abc,08-10-26,08-04-27,AST-10017,akerbpasst,Eligible,No,C-103
+INR,-5000,09-10-26,09-04-27,AST-10018,akerbpasst,Standard,No,C-104
+EUR,22000,31-02-26,30-06-26,AST-10019,akerbpasst,Standard,No,C-105
+INR,41000,15-10-26,15-09-26,AST-10020,akerbpasst,Standard,No,C-101
+USD,27500,20-10-26,20-04-27,AST-10021,akerbpasst,Eligible,Maybe,C-102
+INR,52000,22-10-26,22-04-27,AST-10022,akerbpasst,Standard,No,
+INR,98000,25-10-26,25-04-27,AST-10023,akerbpasst,Standard,No,C-103
+INR,98000,25-10-26,25-04-27,AST-10023,akerbpasst,Standard,No,C-103
